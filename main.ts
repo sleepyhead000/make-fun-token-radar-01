@@ -83,6 +83,16 @@ function copyDashboardAssets(outDir: string): void {
       copyFileSync(join(dashFrom, n), join(outDir, "dashboard", n));
     }
   }
+  // Ensure no stray files leak into output dashboard.
+  const outDash = join(outDir, "dashboard");
+  if (existsSync(outDash)) {
+    for (const n of readdirSync(outDash)) {
+      if (!allowed.includes(n) && n !== "README.md") {
+        const fp = join(outDash, n);
+        try { require("node:fs").rmSync(fp); } catch {}
+      }
+    }
+  }
 }
 
 /** Copy screenshots from repository into /output/screenshots; require at least 3. */
